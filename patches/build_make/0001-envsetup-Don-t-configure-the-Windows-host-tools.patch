@@ -1,0 +1,28 @@
+From 21f59d56fd32a03c17d39445eb5fe3d7be9c0f53 Mon Sep 17 00:00:00 2001
+From: "Davide Palma (ElDavo)" <github@davidepalma.it>
+Date: Thu, 24 Dec 2026 10:28:53 +0100
+Subject: [PATCH] envsetup: Don't configure the Windows host tools
+
+A recovery doesn't need them, and every host module had one more variant
+to analyse.
+
+Assisted-by: LLM
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Wa3ghPCZ1QKnLFf4Kt1yuJ
+---
+ core/envsetup.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/core/envsetup.mk b/core/envsetup.mk
+index f82e861..aa5f4bb 100644
+--- a/core/envsetup.mk
++++ b/core/envsetup.mk
+@@ -149,7 +149,7 @@ ifeq ($(HOST_OS),linux)
+     # We can only create static host binaries for Linux, so if static host
+     # binaries are requested, turn off Windows cross-builds.
+     ifeq ($(BUILD_HOST_static),)
+-      HOST_CROSS_OS := windows
++      HOST_CROSS_OS :=
+       HOST_CROSS_ARCH := x86
+       HOST_CROSS_2ND_ARCH := x86_64
+       2ND_HOST_CROSS_IS_64_BIT := true

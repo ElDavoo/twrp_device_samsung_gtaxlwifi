@@ -1,0 +1,63 @@
+From 5128368b04074c00610ec43eff9d3e19fee35d40 Mon Sep 17 00:00:00 2001
+From: "Davide Palma (ElDavo)" <github@davidepalma.it>
+Date: Thu, 24 Dec 2026 09:41:44 +0100
+Subject: [PATCH] aconfig: Tolerate missing declarations with
+ ALLOW_MISSING_DEPENDENCIES
+
+A flag library whose aconfig_declarations are in a directory left out of
+the tree stopped the whole analysis. Fail only if something uses it, as
+for the other missing dependencies.
+
+Assisted-by: LLM
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Wa3ghPCZ1QKnLFf4Kt1yuJ
+---
+ aconfig/codegen/cc_aconfig_library.go   |  6 ++++++
+ aconfig/codegen/java_aconfig_library.go | 10 ++++++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/aconfig/codegen/cc_aconfig_library.go b/aconfig/codegen/cc_aconfig_library.go
+index ce37456..5336e05 100644
+--- a/aconfig/codegen/cc_aconfig_library.go
++++ b/aconfig/codegen/cc_aconfig_library.go
+@@ -98,6 +98,9 @@ func (this *CcAconfigLibraryCallbacks) GeneratorSources(ctx cc.ModuleContext) cc
+ 
+ 	// Get the values that came from the global RELEASE_ACONFIG_VALUE_SETS flag
+ 	declarationsModules := ctx.GetDirectDepsProxyWithTag(ccDeclarationsTag)
++	if len(declarationsModules) == 0 && ctx.Config().AllowMissingDependencies() {
++		return result
++	}
+ 	if len(declarationsModules) != 1 {
+ 		panic(fmt.Errorf("Exactly one aconfig_declarations property required"))
+ 	}
+@@ -128,6 +131,9 @@ func (this *CcAconfigLibraryCallbacks) GeneratorFlags(ctx cc.ModuleContext, flag
+ func (this *CcAconfigLibraryCallbacks) GeneratorBuildActions(ctx cc.ModuleContext, flags cc.Flags, deps cc.PathDeps) {
+ 	// Get the values that came from the global RELEASE_ACONFIG_VALUE_SETS flag
+ 	declarationsModules := ctx.GetDirectDepsProxyWithTag(ccDeclarationsTag)
++	if len(declarationsModules) == 0 && ctx.Config().AllowMissingDependencies() {
++		return
++	}
+ 	if len(declarationsModules) != 1 {
+ 		panic(fmt.Errorf("Exactly one aconfig_declarations property required"))
+ 	}
+diff --git a/aconfig/codegen/java_aconfig_library.go b/aconfig/codegen/java_aconfig_library.go
+index 7b9da8e..c6b7a27 100644
+--- a/aconfig/codegen/java_aconfig_library.go
++++ b/aconfig/codegen/java_aconfig_library.go
+@@ -79,6 +79,16 @@ func (callbacks *JavaAconfigDeclarationsLibraryCallbacks) DepsMutator(module *ja
+ func (callbacks *JavaAconfigDeclarationsLibraryCallbacks) GenerateSourceJarBuildActions(module *java.GeneratedJavaLibraryModule, ctx android.ModuleContext) (android.Path, android.Path) {
+ 	// Get the values that came from the global RELEASE_ACONFIG_VALUE_SETS flag
+ 	declarationsModules := ctx.GetDirectDepsWithTag(declarationsTag)
++	if len(declarationsModules) == 0 && ctx.Config().AllowMissingDependencies() {
++		// The declarations are in a directory left out of the tree: fail only if something uses this
++		missing := android.PathForModuleGen(ctx, ctx.ModuleName()+".srcjar")
++		ctx.Build(pctx, android.BuildParams{
++			Rule:   android.ErrorRule,
++			Output: missing,
++			Args:   map[string]string{"error": ctx.ModuleName() + " missing aconfig_declarations"},
++		})
++		return missing, missing
++	}
+ 	if len(declarationsModules) != 1 {
+ 		panic("Exactly one aconfig_declarations property required")
+ 	}

@@ -1,0 +1,2 @@
+# YARP's own flags, on top of recovery.fstab
+/external_sd    auto    /dev/block/mmcblk2p1    /dev/block/mmcblk2    flags=display="Micro SD";storage;wipeingui;removable

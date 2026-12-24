@@ -1,0 +1,38 @@
+From f6841f091c848fd980aa6c39602f7e19fbecea92 Mon Sep 17 00:00:00 2001
+From: "Davide Palma (ElDavo)" <github@davidepalma.it>
+Date: Thu, 24 Dec 2026 09:41:44 +0100
+Subject: [PATCH 3/3] twrpminui: Only set zpos when there are four layer mixers
+
+The property is immutable in the Exynos driver, among others. Setting it
+makes the kernel reject the whole atomic commit with EINVAL, and the
+interface never starts: "DRM blank failed: display=0 blank=0 rc=-22".
+
+Assisted-by: LLM
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Wa3ghPCZ1QKnLFf4Kt1yuJ
+---
+ twrpminui/graphics_drm.cpp | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/twrpminui/graphics_drm.cpp b/twrpminui/graphics_drm.cpp
+index 1e2dca8..6cc199b 100644
+--- a/twrpminui/graphics_drm.cpp
++++ b/twrpminui/graphics_drm.cpp
+@@ -339,11 +339,13 @@ int MinuiBackendDrm::AtomicPopulatePlane(int plane, drmModeAtomicReqPtr atomic_r
+   crtc_x = (width/number_of_lms) * plane;
+ 
+   /* populate z-order property required for 4 layer mixer */
+-  if (number_of_lms == 4)
++  // TWRP: only then, as it is immutable in other drivers (Exynos) and makes
++  // them reject the whole commit.
++  if (number_of_lms == 4) {
+     zpos = plane >> 1;
+-
+-  atomic_add_prop_to_plane(plane_res, atomic_req,
+-                           plane_res[plane].plane->plane_id, "zpos", zpos);
++    atomic_add_prop_to_plane(plane_res, atomic_req,
++                             plane_res[plane].plane->plane_id, "zpos", zpos);
++  }
+ 
+   if (atomic_add_prop_to_plane(plane_res, atomic_req,
+                                plane_res[plane].plane->plane_id, "FB_ID",

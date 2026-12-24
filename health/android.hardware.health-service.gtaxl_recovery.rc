@@ -1,0 +1,8 @@
+service vendor.health-default /system/bin/hw/android.hardware.health-service.gtaxl_recovery
+    class hal
+    disabled
+    user system
+    group system
+    capabilities WAKE_ALARM BLOCK_SUSPEND
+    file /dev/kmsg w
+    seclabel u:r:recovery:s0

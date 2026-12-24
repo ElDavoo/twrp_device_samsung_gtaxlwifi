@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 ElDavoo
+# SPDX-License-Identifier: Apache-2.0
+
+# Galaxy Tab A 10.1 (2016) on the mainline kernel port of LineageOS 24.
+# The image the build makes is not the one to flash: pack/pack.sh takes its
+# ramdisk and wraps it with the ROM's loader, kernel and device tree.
+
+DEVICE_PATH := device/samsung/gtaxlwifi
+
+TARGET_ARCH := arm64
+TARGET_ARCH_VARIANT := armv8-a
+TARGET_CPU_ABI := arm64-v8a
+TARGET_CPU_VARIANT := generic
+TARGET_CPU_VARIANT_RUNTIME := cortex-a53
+
+TARGET_BOARD_PLATFORM := exynos7870
+TARGET_BOOTLOADER_BOARD_NAME := exynos7870
+TARGET_NO_BOOTLOADER := true
+TARGET_OTA_ASSERT_DEVICE := gtaxlwifi,gtaxllte
+
+# Kernel: the ROM's, unchanged
+BOARD_KERNEL_PAGESIZE := 2048
+BOARD_KERNEL_BASE := 0x10000000
+BOARD_KERNEL_IMAGE_NAME := Image
+BOARD_BOOTIMG_HEADER_VERSION := 0
+TARGET_KERNEL_ARCH := arm64
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image
+TARGET_FORCE_PREBUILT_KERNEL := true
+
+# Partitions. The recovery size is not the real one (38 MiB): pack.sh checks it
+BOARD_FLASH_BLOCK_SIZE := 131072
+BOARD_BOOTIMAGE_PARTITION_SIZE := 134217728
+BOARD_RECOVERYIMAGE_PARTITION_SIZE := 268435456
+BOARD_SUPER_PARTITION_SIZE := 3565158400
+BOARD_SUPER_PARTITION_GROUPS := gtaxl_dynamic_partitions
+BOARD_GTAXL_DYNAMIC_PARTITIONS_SIZE := 3560964096
+BOARD_GTAXL_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext product vendor
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+TARGET_COPY_OUT_PRODUCT := product
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+TARGET_COPY_OUT_VENDOR := vendor
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_USE_F2FS := true
+BOARD_USES_METADATA_PARTITION := true
+AB_OTA_UPDATER := false
+
+# Recovery
+TARGET_NO_RECOVERY := false
+BOARD_HAS_LARGE_FILESYSTEM := true
+BOARD_HAS_NO_SELECT_BUTTON := true
+BOARD_SUPPRESS_SECURE_ERASE := true
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
+TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+RECOVERY_SDCARD_ON_DATA := true
+BOARD_RAMDISK_USE_LZ4 := true
+
+# FBE only, software KeyMint: keys above any version the ROM will have, so
+# that they are only upgraded in memory (see the apollo tree)
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_USE_FSCRYPT_POLICY := 2
+PLATFORM_VERSION := 99.87.36
+PLATFORM_VERSION_LAST_STABLE := $(PLATFORM_VERSION)
+PLATFORM_SECURITY_PATCH := 2099-12-31
+VENDOR_SECURITY_PATCH := 2099-12-31
+
+# YARP
+TW_BRIGHTNESS_PATH := "/sys/class/backlight/14800000.dsi.0/brightness"
+TW_NO_HAPTICS := true
+TW_INCLUDE_RESETPROP := true
+TW_HAS_DOWNLOAD_MODE := true
+TW_NO_REBOOT_BOOTLOADER := true
+# 19.5 MB for the compressed ramdisk: leave out what this tablet does not need
+TW_EXCLUDE_APEX := true
+TW_EXCLUDE_PYTHON := true
+TW_EXCLUDE_NANO := true
+TW_EXCLUDE_TZDATA := true
+TW_EXCLUDE_LPTOOLS := true
+TW_NO_EXFAT_FUSE := true
+TARGET_USES_LOGD := true
+TWRP_INCLUDE_LOGCAT := true
