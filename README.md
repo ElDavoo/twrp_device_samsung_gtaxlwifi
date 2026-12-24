@@ -25,7 +25,8 @@ Tested on one SM-T585 (board revision 6) with the 20261208 release, no PIN set:
 | Backup | ✅ BOOT only |
 | File transfer (MTP) | ⚠️ starts, not tested with a PC |
 | Decryption with a PIN, pattern or password | not tested |
-| Installing a ROM update, restore, fastbootd | not tested |
+| Installing the ROM | ✅ the 20261208 zip over itself, with `addon.d` scripts and the recovery write guard |
+| Restoring a backup, fastbootd | not tested |
 | SM-T580 | not tested: I don't have one |
 
 Magisk modules with SELinux rules have to be installed from the Magisk app: from a recovery, Magisk cannot store them
